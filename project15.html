@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPU Unified Hub — Simple & Easy v2</title>
+  <link rel="icon" type="image/png" href="https://happenings.lpu.in/wp-content/uploads/2016/06/cropped-logo.png" />
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --soft: #f2f0ea;
+      --border: #e5e1d8;
+      --text: #1c1917;
+      --muted: #57534e;
+      --orange: #ea580c;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-b: #f59e0b;
+      --shadow: 0 6px 18px rgba(28, 25, 23, 0.06);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button { font-family: inherit; }
+
+    /* ===== Splash Screen (Extended 1.55s, Tap to Skip) ===== */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #fff9f0 0%, #faf9f6 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo-wrap {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: #fff; padding: 6px;
+      display: grid; place-items: center;
+      box-shadow: 0 12px 28px rgba(234, 88, 12, 0.22);
+      animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-logo-wrap img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.76) rotate(-8deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .splash-title { font-size: 27px; font-weight: 900; letter-spacing: -0.02em; }
+    .splash-sub { font-size: 15px; font-weight: 700; color: var(--orange); }
+    .splash-bar { width: 240px; height: 8px; border-radius: 99px; background: #e7e5e4; overflow: hidden; }
+    .splash-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ea580c, #f59e0b, #fb923c);
+      animation: loadBar 1.45s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    @keyframes loadBar { to { width: 100%; } }
+    .splash-skip { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    /* ===== Simple Top Bar ===== */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #fff; border: 1.5px solid var(--border);
+      padding: 2px; overflow: hidden; flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-name { font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+    .v2-tag {
+      font-size: 11px; font-weight: 800;
+      background: #fff7ed; color: var(--orange);
+      border: 1px solid #fdba74; padding: 1px 8px; border-radius: 99px;
+    }
+    .brand-sub { font-size: 12px; color: var(--green); font-weight: 700; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mode-switch {
+      display: inline-flex; background: var(--soft);
+      border: 1.5px solid var(--border); border-radius: 99px; padding: 3px; gap: 3px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 800; padding: 7px 14px;
+      border-radius: 99px; cursor: pointer; transition: 0.15s;
+    }
+    .mode-btn.hosteller.active { background: #ea580c; color: #fff; }
+    .mode-btn.dayscholar.active { background: #2563eb; color: #fff; }
+
+    .top-btn {
+      font-size: 13px; font-weight: 800; padding: 8px 13px;
+      border-radius: 12px; cursor: pointer; border: 1.5px solid transparent;
+    }
+    .top-btn.pins { background: #f5f3ff; color: #6d28d9; border-color: #c4b5fd; }
+    .top-btn.reset { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+
+    /* ===== Main ===== */
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 52px; }
+
+    /* ===== Big Friendly Search ===== */
+    .hero { text-align: center; max-width: 760px; margin: 4px auto 22px; position: relative; }
+    .hero h1 { font-size: clamp(24px, 3.5vw, 32px); font-weight: 900; margin-bottom: 12px; }
+    .search-box {
+      display: flex; align-items: center; background: #fff;
+      border: 2.5px solid #d6d3d1; border-radius: 20px;
+      padding: 6px 12px 6px 18px; box-shadow: var(--shadow);
+    }
+    .search-box:focus-within { border-color: var(--orange); }
+    .search-icon { font-size: 22px; margin-right: 10px; }
+    #mainSearch {
+      width: 100%; border: none; outline: none; font-size: 16px;
+      font-weight: 600; padding: 11px 4px; background: transparent;
+    }
+    .clear-btn {
+      display: none; border: none; background: var(--soft);
+      width: 30px; height: 30px; border-radius: 50%;
+      font-size: 14px; font-weight: 800; cursor: pointer; margin-right: 6px;
+    }
+    .clear-btn.show { display: grid; place-items: center; }
+    .enter-pill {
+      font-size: 11.5px; font-weight: 800;
+      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
+      padding: 5px 10px; border-radius: 10px; white-space: nowrap;
+    }
+
+    .quick-row {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 8px; margin-top: 12px;
+    }
+    .quick-chip {
+      border: 2px solid transparent; font-size: 13px; font-weight: 800;
+      padding: 7px 14px; border-radius: 99px; cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .quick-chip:hover { transform: translateY(-2px); }
+
+    #searchPopup {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 8px);
+      background: #fff; border: 2px solid var(--orange); border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16); z-index: 90;
+      text-align: left; overflow: hidden;
+    }
+    #searchPopup.open { display: block; }
+    .pop-head {
+      padding: 10px 16px; background: #fff7ed; font-size: 12.5px;
+      font-weight: 800; color: #9a3412; display: flex; justify-content: space-between;
+    }
+    .pop-item {
+      padding: 13px 16px; border-top: 1px solid #f1efea;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; cursor: pointer;
+    }
+    .pop-item:hover, .pop-item.first { background: #fffbf5; }
+    .pop-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .pop-sub { font-size: 12.5px; color: var(--muted); }
+    .num1 {
+      font-size: 11px; font-weight: 900; background: var(--orange);
+      color: #fff; padding: 2px 8px; border-radius: 99px;
+    }
+
+    /* ===== Simple 3-Card Today Strip ===== */
+    .today-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 14px; margin-bottom: 18px;
+    }
+    .today-card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .today-card.blue { border-top: 5px solid #2563eb; }
+    .today-card.green { border-top: 5px solid #16a34a; }
+    .today-card.rose { border-top: 5px solid #e11d48; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-title { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+    .tap-link {
+      border: none; background: var(--soft); color: var(--text);
+      font-size: 12px; font-weight: 800; padding: 5px 10px;
+      border-radius: 99px; cursor: pointer;
+    }
+    .tap-link:hover { background: #e7e5e4; }
+
+    .next-class-box {
+      background: #eff6ff; border: 1.5px solid #bfdbfe;
+      border-radius: 14px; padding: 12px; cursor: pointer;
+    }
+    .next-class-box:hover { background: #dbeafe; }
+    .nc-name { font-size: 15.5px; font-weight: 900; color: #1e3a8a; margin-bottom: 4px; }
+    .nc-meta { font-size: 13px; font-weight: 700; color: #1d4ed8; }
+    .nc-after { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .att-row { display: flex; align-items: center; gap: 10px; }
+    .att-num { font-size: 30px; font-weight: 900; }
+    .safe-badge {
+      font-size: 12.5px; font-weight: 800; background: var(--green-bg);
+      color: var(--green); padding: 4px 10px; border-radius: 99px;
+    }
+    .att-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .att-pill {
+      padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1.5px solid transparent; cursor: pointer;
+    }
+    .att-pill.c1 { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .att-pill.c2 { background: #f0fdfa; border-color: #5eead4; color: #115e59; }
+    .att-pill.c3 { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+    .att-pill.warn { background: var(--amber-bg); border-color: var(--amber-b); color: var(--amber); }
+
+    .alert-list { display: flex; flex-direction: column; gap: 7px; }
+    .alert-btn {
+      width: 100%; text-align: left; padding: 9px 11px; border-radius: 12px;
+      border: 1.5px solid transparent; font-size: 13px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; cursor: pointer;
+    }
+    .alert-btn.read { opacity: 0.5; }
+
+    /* ===== Simple Pinned Bar ===== */
+    .pinned-bar {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 12px 16px; margin-bottom: 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow);
+    }
+    .pin-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .pin-label { font-size: 14px; font-weight: 900; color: var(--muted); }
+    .pin-pill {
+      border: 2px solid transparent; font-size: 13px; font-weight: 800;
+      padding: 8px 14px; border-radius: 99px; cursor: pointer;
+    }
+    .pin-pill:hover { transform: translateY(-1px); }
+    .pin-edit-btn {
+      border: none; background: var(--orange); color: #fff;
+      font-size: 13px; font-weight: 800; padding: 9px 16px;
+      border-radius: 99px; cursor: pointer;
+    }
+
+    /* ===== Big Color-Coded 7 Portals ===== */
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+    }
+    .sec-head h2 { font-size: 20px; font-weight: 900; }
+    .sec-hint {
+      font-size: 12.5px; font-weight: 800; color: var(--green);
+      background: var(--green-bg); padding: 5px 12px; border-radius: 99px;
+    }
+
+    .portals-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    .portal-tile {
+      border-radius: var(--radius); padding: 18px 16px;
+      border: 2px solid var(--p-border);
+      border-top: 6px solid var(--p-color);
+      background: linear-gradient(180deg, var(--p-bg) 0%, #ffffff 58%);
+      box-shadow: var(--shadow); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .portal-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0,0,0,0.1); }
+    .portal-tile.top-hit { outline: 3.5px solid var(--p-color); outline-offset: 2px; }
+    .pt-top { display: flex; justify-content: space-between; align-items: center; }
+    .pt-icon {
+      width: 50px; height: 50px; border-radius: 15px;
+      background: var(--p-color); color: #fff; font-size: 25px;
+      display: grid; place-items: center; box-shadow: 0 5px 12px rgba(0,0,0,0.14);
+    }
+    .pt-badge {
+      font-size: 11px; font-weight: 900;
+      background: var(--p-color); color: #fff;
+      padding: 4px 9px; border-radius: 99px;
+    }
+    .pt-name { font-size: 18px; font-weight: 900; color: var(--text); }
+    .pt-role { font-size: 12.5px; font-weight: 800; color: var(--p-color); }
+    .pt-btn {
+      margin-top: 4px; padding: 9px 12px; border-radius: 12px;
+      background: var(--p-bg); border: 1.5px solid var(--p-border);
+      color: var(--p-color); font-size: 13px; font-weight: 900;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* ===== Super-Simple Workable Modals ===== */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(28, 25, 23, 0.56); padding: 14px;
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 22px; width: 100%; max-width: 580px;
+      max-height: 90vh; overflow-y: auto; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .m-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 2px solid var(--soft);
+    }
+    .m-left { display: flex; align-items: center; gap: 8px; }
+    .back-btn {
+      border: none; background: var(--soft); color: var(--text);
+      font-size: 13px; font-weight: 800; padding: 7px 12px;
+      border-radius: 10px; cursor: pointer;
+    }
+    .back-btn:hover { background: #e7e5e4; }
+    .m-head h3 { font-size: 19px; font-weight: 900; }
+    .x-btn {
+      border: none; background: var(--soft); width: 36px; height: 36px;
+      border-radius: 50%; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+
+    /* Color-Coded Workable Subcategory Grid */
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 16px; }
+    .sub-card {
+      border: 2px solid var(--s-border); background: var(--s-bg);
+      color: var(--s-color); border-radius: 16px; padding: 14px;
+      text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .sub-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
+    .sub-card.selected { background: var(--s-color); color: #fff; border-color: var(--s-color); }
+    .sub-icon { font-size: 24px; }
+    .sub-title { font-size: 14.5px; font-weight: 900; }
+    .sub-desc { font-size: 12px; opacity: 0.88; font-weight: 600; }
+
+    .rule-box {
+      background: var(--amber-bg); border: 1.5px solid var(--amber-b);
+      color: var(--amber); padding: 10px 13px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; margin-bottom: 12px;
+    }
+    .ok-box {
+      background: var(--green-bg); border: 1.5px solid #86efac;
+      color: var(--green); padding: 12px 14px; border-radius: 14px;
+      font-size: 13.5px; font-weight: 800; margin-bottom: 12px;
+    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; border: 2px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit; font-weight: 600;
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--orange); }
+
+    .big-btn {
+      width: 100%; border: none; background: var(--orange); color: #fff;
+      font-size: 15px; font-weight: 900; padding: 13px; border-radius: 14px;
+      cursor: pointer; margin-top: 4px;
+    }
+    .big-btn:hover { filter: brightness(0.94); }
+    .soft-btn {
+      border: 1.5px solid var(--border); background: var(--soft); color: var(--text);
+      font-size: 13.5px; font-weight: 800; padding: 10px 14px;
+      border-radius: 12px; cursor: pointer;
+    }
+    .row-item {
+      border: 1.5px solid var(--border); background: var(--soft);
+      border-radius: 14px; padding: 12px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    /* Virtual ID Card */
+    .id-card {
+      background: linear-gradient(135deg, #ea580c 0%, #f59e0b 100%);
+      color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.28);
+    }
+    .id-barcode {
+      margin-top: 12px; background: #fff; color: #1c1917;
+      border-radius: 10px; padding: 10px; text-align: center;
+      font-family: monospace; font-weight: 900; letter-spacing: 3px; font-size: 15px;
+    }
+
+    /* Mini Chat & Code Editor */
+    .chat-log {
+      background: var(--soft); border-radius: 14px; padding: 12px;
+      max-height: 220px; overflow-y: auto; display: flex;
+      flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: #fff; padding: 9px 12px; border-radius: 12px;
+      font-size: 13.5px; border: 1px solid var(--border);
+    }
+    .chat-msg.me { background: #ede9fe; border-color: #c4b5fd; align-self: flex-end; }
+    .code-area {
+      width: 100%; background: #1e293b; color: #e2e8f0;
+      font-family: Consolas, monospace; font-size: 13px;
+      border-radius: 12px; padding: 12px; border: none; margin-bottom: 10px;
+    }
+
+    .quiz-opt {
+      display: block; width: 100%; text-align: left;
+      padding: 10px 12px; margin-top: 6px; border-radius: 12px;
+      border: 2px solid var(--border); background: #fff;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .quiz-opt.picked { border-color: #15803d; background: #dcfce7; color: #15803d; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1c1917; color: #fff; padding: 11px 18px; border-radius: 14px;
+      font-size: 13.5px; font-weight: 800; opacity: 0; pointer-events: none;
+      transition: 0.2s ease; z-index: 999; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 920px) {
+      .today-grid { grid-template-columns: 1fr; }
+      .portals-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .enter-pill { display: none; }
+      .portals-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .sub-grid { grid-template-columns: 1fr; }
+      .portal-tile { padding: 14px 12px; }
+      .pt-icon { width: 42px; height: 42px; font-size: 21px; }
+      .pt-name { font-size: 15.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Extended Skippable Splash (~1.55s) with Real LPU Logo -->
+  <div id="splash" onclick="dismissSplash()">
+    <div class="splash-logo-wrap">
+      <img src="https://happenings.lpu.in/wp-content/uploads/2016/06/cropped-logo.png" alt="LPU Logo" data-step="0" onerror="handleLogoFallback(this)" />
+    </div>
+    <div class="splash-title">LPU Unified Hub</div>
+    <div class="splash-sub">One Place · 7 Portals · Super Easy</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+    <div class="splash-skip">Tap anywhere to start now</div>
+  </div>
+
+  <!-- Simple Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="https://happenings.lpu.in/wp-content/uploads/2016/06/cropped-logo.png" alt="LPU Logo" data-step="0" onerror="handleLogoFallback(this)" />
+        </div>
+        <div>
+          <div class="brand-name">LPU Unified Hub <span class="v2-tag">v2</span></div>
+          <div class="brand-sub">✓ Already Logged In</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch">
+          <button class="mode-btn hosteller active" id="btnHosteller" onclick="setMode('hosteller')">🏠 Hosteller</button>
+          <button class="mode-btn dayscholar" id="btnDayScholar" onclick="setMode('dayscholar')">🚌 Day Scholar</button>
+        </div>
+        <button class="top-btn pins" onclick="openPinEditor()">📌 My Pins</button>
+        <button class="top-btn reset" onclick="openResetConfirm()">Reset Pins</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Big Friendly Search -->
+    <section class="hero">
+      <h1>What do you need right now?</h1>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="mainSearch" type="text" autocomplete="off" placeholder="Type anything... wifi, fees, timetable, quiz, laundry" />
+        <button id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
+        <span class="enter-pill">Enter = Open #1</span>
+      </div>
+      <div class="quick-row" id="quickRow"></div>
+      <div id="searchPopup"></div>
+    </section>
+
+    <!-- 2. Today at a Glance -->
+    <section class="today-grid">
+      <!-- Next Class -->
+      <div class="today-card blue">
+        <div class="card-top">
+          <span class="card-title">📅 Next Class</span>
+          <button class="tap-link" onclick="openSub('touch','timetable')">Full Schedule →</button>
+        </div>
+        <div class="next-class-box" onclick="openSub('touch','timetable')">
+          <div class="nc-name">HTML &amp; CSS Web Lab (CSE326)</div>
+          <div class="nc-meta">🕒 2:00 PM · 📍 Block 34, Lab 4</div>
+        </div>
+        <div class="nc-after">After this: Soft Skills at 4:00 PM (Block 38, Room 112)</div>
+      </div>
+
+      <!-- Attendance -->
+      <div class="today-card green">
+        <div class="card-top">
+          <span class="card-title">📊 Attendance</span>
+          <button class="tap-link" onclick="openSub('touch','attendance')">Check All →</button>
+        </div>
+        <div class="att-row">
+          <span class="att-num" id="overallAttNum">86.5%</span>
+          <span class="safe-badge">Safe ✓</span>
+        </div>
+        <div class="att-mini" id="attMini"></div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="today-card rose">
+        <div class="card-top">
+          <span class="card-title">🔔 New Alerts <span id="alertBadge" style="font-size:11px;padding:2px 8px;border-radius:99px;background:#ffe4e6;color:#be123c;">4</span></span>
+          <button class="tap-link" onclick="markAllRead()">Clear All</button>
+        </div>
+        <div class="alert-list" id="alertList"></div>
+      </div>
+    </section>
+
+    <!-- 3. Pinned Shortcuts -->
+    <section class="pinned-bar">
+      <div class="pin-left">
+        <span class="pin-label">📌 Quick Pins:</span>
+        <div id="pinRow" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+      <button class="pin-edit-btn" onclick="openPinEditor()">+ Add / Edit Pins</button>
+    </section>
+
+    <!-- 4. Big Color-Coded 7 Portals -->
+    <section>
+      <div class="sec-head">
+        <h2>Browse All 7 Campus Portals</h2>
+        <span class="sec-hint">Tap any colored box to use its tools</span>
+      </div>
+      <div class="portals-grid" id="portalsGrid"></div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target.id==='modalBg') closeModal()">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== Real LPU Logo Fallback =====
+    const logoBackups = ['https://www.lpu.in/images/logo/logo.svg', './lpu-logo.png'];
+    function handleLogoFallback(img) {
+      const s = parseInt(img.dataset.step || '0', 10);
+      if (s < logoBackups.length) {
+        img.dataset.step = String(s + 1);
+        img.src = logoBackups[s];
+      } else {
+        img.onerror = null;
+        img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23fff' stroke='%23ea580c' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ea580c'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='Arial' font-weight='900' font-size='20' fill='%23fff'%3ELPU%3C/text%3E%3C/svg%3E";
+      }
+    }
+
+    // ===== Extended Splash (1.55s + Instant Skip) =====
+    const splashEl = document.getElementById('splash');
+    let splashTimer = setTimeout(dismissSplash, 1550);
+    function dismissSplash() {
+      clearTimeout(splashTimer);
+      splashEl.classList.add('hidden');
+    }
+    window.addEventListener('keydown', () => {
+      if (!splashEl.classList.contains('hidden')) dismissSplash();
+    });
+
+    // ===== App Live Interactive State =====
+    let mode = localStorage.getItem('lpu_simple_mode') || 'hosteller';
+    const defaultPins = {
+      hosteller: ['Timetable', 'Hostel Wi-Fi', 'Virtual ID', 'Class Notes'],
+      dayscholar: ['Timetable', 'Parking Pass', 'Virtual ID', 'Class Notes']
+    };
+    let pins = JSON.parse(localStorage.getItem('lpu_simple_pins') || 'null') || [...defaultPins[mode]];
+    let rmsTickets = JSON.parse(localStorage.getItem('lpu_simple_tickets') || '[]');
+    let feePaid = false;
+    let labSubmitted = false;
+    let webLabDone = [true, false, false];
+    let bookRenewed = false;
+    let caReminders = { INT335: false, CSE326: true, MTH174: false };
+    let noticesRead = { n1: false, n2: false };
+    let chatMsgs = [
+      { who: 'Mentor (Gagandeep Ma’am)', text: 'Great job on Project P26! Upload your CP6 link before 5 PM.', me: false },
+      { who: 'Suryaprakash', text: 'I finished checking the Feedback Capture Matrix!', me: false }
+    ];
+    let attData = [
+      { code: 'INT335', name: 'Design Thinking', attended: 23, total: 25, cls: 'c1' },
+      { code: 'CSE326', name: 'HTML & CSS Web Lab', attended: 18, total: 20, cls: 'c2' },
+      { code: 'INT108', name: 'Python Programming', attended: 22, total: 25, cls: 'c3' },
+      { code: 'MTH174', name: 'Engineering Maths', attended: 19, total: 25, cls: 'warn' }
+    ];
+    let alerts = [
+      { id: 1, text: 'INT335 Quiz is Open', portal: 'oas', sub: 'quiz', color: '#15803d', bg: '#f0fdf4', border: '#86efac', read: false },
+      { id: 2, text: 'Python Lab 6 Due Tonight', portal: 'codetantra', sub: 'python', color: '#0d9488', bg: '#f0fdfa', border: '#5eead4', read: false },
+      { id: 3, text: 'Exam Seating Posted', portal: 'touch', sub: 'seating', color: '#ea580c', bg: '#fff7ed', border: '#fdba74', read: false },
+      { id: 4, text: '₹40 Library Fine Pending', portal: 'ums', sub: 'fees', color: '#1d4ed8', bg: '#eff6ff', border: '#93c5fd', read: false }
+    ];
+
+    // ===== Unique Color Palette (Distinct for Every Portal & Subcategory) =====
+    const P_COLORS = {
+      ums:        { color: '#1d4ed8', bg: '#eff6ff', border: '#93c5fd' }, // Blue
+      touch:      { color: '#ea580c', bg: '#fff7ed', border: '#fdba74' }, // Orange
+      rms:        { color: '#dc2626', bg: '#fef2f2', border: '#fca5a5' }, // Red
+      codetantra: { color: '#0d9488', bg: '#f0fdfa', border: '#5eead4' }, // Teal
+      live:       { color: '#7c3aed', bg: '#f5f3ff', border: '#c4b5fd' }, // Purple
+      oas:        { color: '#15803d', bg: '#f0fdf4', border: '#86efac' }, // Green
+      notes:      { color: '#db2777', bg: '#fdf2f8', border: '#f9a8d4' }  // Pink
+    };
+
+    const SUB_PALETTE = [
+      { color: '#1d4ed8', bg: '#eff6ff', border: '#93c5fd' }, // Blue
+      { color: '#ea580c', bg: '#fff7ed', border: '#fdba74' }, // Orange
+      { color: '#15803d', bg: '#f0fdf4', border: '#86efac' }, // Green
+      { color: '#7c3aed', bg: '#f5f3ff', border: '#c4b5fd' }, // Purple
+      { color: '#dc2626', bg: '#fef2f2', border: '#fca5a5' }, // Red
+      { color: '#0891b2', bg: '#ecfeff', border: '#67e8f9' }, // Cyan
+      { color: '#db2777', bg: '#fdf2f8', border: '#f9a8d4' }, // Pink
+      { color: '#ca8a04', bg: '#fefce8', border: '#fde047' }  // Gold
+    ];
+
+    // ===== All 7 Portals + Workable Subcategories =====
+    function getPortals() {
+      const H = mode === 'hosteller';
+      return [
+        {
+          id: 'ums', name: 'UMS', icon: '🏛️', badge: '4 Tools',
+          role: 'Fees, Leave & Campus Wi-Fi',
+          url: 'https://ums.lpu.in',
+          keywords: ['ums', 'fee', 'fees', 'fine', 'receipt', 'leave', 'medical', 'duty', 'hall ticket', 'exam', 'campus wifi', 'wifi', 'password'],
+          subs: [
+            { id: 'wifi', icon: '📶', title: 'Campus Wi-Fi Login', desc: 'Reset Wi-Fi password or add laptop' },
+            { id: 'fees', icon: '💳', title: 'Fees & Receipts', desc: 'Pay dues & download receipts' },
+            { id: 'leave', icon: '🏥', title: 'Medical / Duty Leave', desc: 'Upload slip (Max 2MB PDF/Photo)' },
+            { id: 'hall', icon: '🎫', title: 'Exam Hall Ticket', desc: 'View & download admit card' }
+          ]
+        },
+        {
+          id: 'touch', name: 'LPU Touch', icon: '📱', badge: '5 Tools',
+          role: 'Timetable, ID & Attendance',
+          url: 'https://ums.lpu.in/lpuums',
+          keywords: ['touch', 'lpu touch', 'timetable', 'class', 'schedule', 'attendance', 'id', 'virtual id', 'gate pass', 'outpass', 'seating'],
+          subs: [
+            { id: 'timetable', icon: '📅', title: 'Today’s Timetable', desc: 'See all classes & room numbers' },
+            { id: 'attendance', icon: '📊', title: 'Attendance Tracker', desc: 'Test safe % & check MTH174' },
+            { id: 'idcard', icon: '🪪', title: 'Virtual Student ID', desc: 'Show digital barcode ID card' },
+            { id: 'pass', icon: '🚪', title: H ? 'Hostel Outpass QR' : 'Day-Scholar Gate Pass', desc: 'Make instant exit/entry QR pass' },
+            { id: 'seating', icon: '💺', title: 'Exam Seating Plan', desc: 'Check block, room & seat number' }
+          ]
+        },
+        {
+          id: 'rms', name: H ? 'RMS Help Desk' : 'RMS Commute Desk', icon: H ? '🛠️' : '🚌',
+          badge: H ? '8 Repairs' : '6 Requests',
+          role: H ? 'Hostel Wi-Fi, Laundry & Repairs' : 'Parking, Bus & Gate Requests',
+          url: 'https://ums.lpu.in/rms',
+          isRMS: true,
+          keywords: H
+            ? ['rms', 'help', 'repair', 'hostel', 'wifi', 'lan', 'router', 'laundry', 'ac', 'plumbing', 'electric', 'mess', 'housekeeping', 'furniture', 'ticket']
+            : ['rms', 'help', 'parking', 'bus', 'bus pass', 'gate pass', 'id', 'commute', 'vehicle', 'ticket'],
+          subs: H
+            ? [
+                { id: 'Hostel Wi-Fi / LAN', icon: '📡', title: 'Hostel Wi-Fi / LAN', desc: 'Fix room router or LAN port' },
+                { id: 'Laundry', icon: '🧺', title: 'Laundry', desc: 'Delay or missing clothes' },
+                { id: 'AC / Cooling', icon: '❄️', title: 'AC / Cooling', desc: 'AC not cooling or remote issue' },
+                { id: 'Plumbing', icon: '🚰', title: 'Plumbing', desc: 'Tap, geyser or bathroom leak' },
+                { id: 'Electric', icon: '💡', title: 'Electric / Socket', desc: 'Fan, light or charging port' },
+                { id: 'Mess / Food', icon: '🍛', title: 'Mess / Food', desc: 'Mess feedback or meal issue' },
+                { id: 'Housekeeping', icon: '🧹', title: 'Housekeeping', desc: 'Room cleaning request' },
+                { id: 'Furniture', icon: '🪑', title: 'Furniture', desc: 'Bed, chair or cupboard repair' }
+              ]
+            : [
+                { id: 'Parking Pass', icon: '🏍️', title: 'Parking Pass', desc: 'Apply bike or car sticker' },
+                { id: 'Bus Pass', icon: '🚌', title: 'Bus Pass', desc: 'Jalandhar / Phagwara routes' },
+                { id: 'Day-Scholar Gate Pass', icon: '🚪', title: 'Gate Pass', desc: 'Quick campus entry/exit pass' },
+                { id: 'ID Card Re-issue', icon: '🪪', title: 'ID Re-issue', desc: 'Lost or damaged student card' },
+                { id: 'Fee / Fine Query', icon: '🧾', title: 'Fee Query', desc: 'Ask about dues or receipts' },
+                { id: 'Academic Support', icon: '🎓', title: 'Academic Help', desc: 'Course or timetable support' }
+              ]
+        },
+        {
+          id: 'codetantra', name: 'CodeTantra', icon: '💻', badge: '3 Labs',
+          role: 'Python & Web Coding Labs',
+          url: 'https://lpu.codetantra.com',
+          keywords: ['codetantra', 'code', 'python', 'lab', 'html', 'css', 'coding', 'homework'],
+          subs: [
+            { id: 'python', icon: '🐍', title: 'Python Lab 6', desc: 'Write, test & submit now' },
+            { id: 'weblab', icon: '🌐', title: 'HTML & CSS Lab', desc: 'Check off today’s tasks' },
+            { id: 'practice', icon: '⚡', title: 'Quick Code Practice', desc: 'Try a fast output question' }
+          ]
+        },
+        {
+          id: 'live', name: 'LPU Live', icon: '💬', badge: '3 Chats',
+          role: 'Mentor Chat & Class Notices',
+          url: 'https://lpulive.lpu.in',
+          keywords: ['live', 'lpu live', 'chat', 'mentor', 'faculty', 'group', 'notice', 'message'],
+          subs: [
+            { id: 'group', icon: '👥', title: 'Project P26 Group', desc: 'Send live message to team' },
+            { id: 'notices', icon: '📢', title: 'Class Notices', desc: 'Read & confirm updates' },
+            { id: 'mentor', icon: '✉️', title: 'Message Mentor', desc: 'Send a direct question' }
+          ]
+        },
+        {
+          id: 'oas', name: 'OAS Quizzes', icon: '📝', badge: 'Live Quiz',
+          role: 'Online Quizzes & CA Dates',
+          url: 'https://oas.lpu.in',
+          keywords: ['oas', 'quiz', 'quizzes', 'ca', 'test', 'mcq', 'int335'],
+          subs: [
+            { id: 'quiz', icon: '🎯', title: 'INT335 Live Quiz', desc: 'Take 3-question quiz now' },
+            { id: 'ca', icon: '📆', title: 'CA Test Dates', desc: 'Set reminders for tests' }
+          ]
+        },
+        {
+          id: 'notes', name: 'Notes & Library', icon: '📚', badge: '3 Tools',
+          role: 'PPT Slides, Papers & Books',
+          url: 'https://ums.lpu.in',
+          keywords: ['notes', 'ppt', 'slides', 'paper', 'papers', 'library', 'book', 'books', 'syllabus'],
+          subs: [
+            { id: 'ppts', icon: '📑', title: 'Class Notes & PPT', desc: 'Open subject slide summaries' },
+            { id: 'papers', icon: '📄', title: 'Past Exam Papers', desc: 'View previous year questions' },
+            { id: 'library', icon: '📖', title: 'My Library Books', desc: 'Renew issued books (+7 days)' }
+          ]
+        }
+      ];
+    }
+
+    // ===== Render Main Page =====
+    function renderQuickRow() {
+      const chips = mode === 'hosteller'
+        ? [
+            { label: '📡 Hostel Wi-Fi', q: 'wifi', c: SUB_PALETTE[4] },
+            { label: '🧺 Laundry', q: 'laundry', c: SUB_PALETTE[5] },
+            { label: '💳 Fees', q: 'fees', c: SUB_PALETTE[0] },
+            { label: '🎯 Quiz', q: 'quiz', c: SUB_PALETTE[2] },
+            { label: '🪪 Virtual ID', q: 'id', c: SUB_PALETTE[1] },
+            { label: '📑 Notes', q: 'notes', c: SUB_PALETTE[6] }
+          ]
+        : [
+            { label: '🏍️ Parking Pass', q: 'parking', c: SUB_PALETTE[3] },
+            { label: '🚌 Bus Pass', q: 'bus', c: SUB_PALETTE[5] },
+            { label: '🚪 Gate Pass', q: 'gate pass', c: SUB_PALETTE[1] },
+            { label: '💳 Fees', q: 'fees', c: SUB_PALETTE[0] },
+            { label: '🎯 Quiz', q: 'quiz', c: SUB_PALETTE[2] },
+            { label: '📑 Notes', q: 'notes', c: SUB_PALETTE[6] }
+          ];
+      document.getElementById('mainSearch').placeholder = mode === 'hosteller'
+        ? 'Type anything... wifi, laundry, fees, quiz, id, notes'
+        : 'Type anything... parking, bus pass, gate pass, fees, quiz';
+      document.getElementById('quickRow').innerHTML = chips.map(ch => `
+        <button class="quick-chip" style="background:${ch.c.bg};color:${ch.c.color};border-color:${ch.c.border};" onclick="applyQuick('${ch.q}')">${ch.label}</button>
+      `).join('');
+    }
+
+    function renderAttendanceMini() {
+      let totA = 0, totT = 0;
+      attData.forEach(s => { totA += s.attended; totT += s.total; });
+      const overall = ((totA / totT) * 100).toFixed(1);
+      document.getElementById('overallAttNum').textContent = overall + '%';
+
+      document.getElementById('attMini').innerHTML = attData.map(s => {
+        const pct = Math.round((s.attended / s.total) * 100);
+        const cls = pct <= 77 ? 'warn' : s.cls;
+        return `
+          <div class="att-pill ${cls}" onclick="openSub('touch','attendance')">
+            <span>${s.code}</span>
+            <span>${pct}%${pct <= 77 ? ' ⚠️' : ''}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAlerts() {
+      const unread = alerts.filter(a => !a.read).length;
+      const b = document.getElementById('alertBadge');
+      b.textContent = unread > 0 ? `${unread} New` : 'Done ✓';
+      b.style.background = unread > 0 ? '#ffe4e6' : '#dcfce7';
+      b.style.color = unread > 0 ? '#be123c' : '#15803d';
+
+      document.getElementById('alertList').innerHTML = alerts.map(a => `
+        <button class="alert-btn ${a.read ? 'read' : ''}" style="background:${a.bg};border-color:${a.border};color:${a.color};" onclick="tapAlert(${a.id})">
+          <span>${a.read ? '✓' : '●'} ${a.text}</span>
+          <span>Open →</span>
+        </button>
+      `).join('');
+    }
+
+    function getPinMap() {
+      return {
+        'Timetable':     { portal: 'touch', sub: 'timetable', icon: '📅', c: SUB_PALETTE[1] },
+        'Hostel Wi-Fi':  { portal: 'rms', sub: 'Hostel Wi-Fi / LAN', icon: '📡', c: SUB_PALETTE[4] },
+        'Laundry':       { portal: 'rms', sub: 'Laundry', icon: '🧺', c: SUB_PALETTE[5] },
+        'Parking Pass':  { portal: 'rms', sub: 'Parking Pass', icon: '🏍️', c: SUB_PALETTE[3] },
+        'Bus Pass':      { portal: 'rms', sub: 'Bus Pass', icon: '🚌', c: SUB_PALETTE[5] },
+        'Virtual ID':    { portal: 'touch', sub: 'idcard', icon: '🪪', c: SUB_PALETTE[7] },
+        'Class Notes':   { portal: 'notes', sub: 'ppts', icon: '📑', c: SUB_PALETTE[6] },
+        'Fees & Fine':   { portal: 'ums', sub: 'fees', icon: '💳', c: SUB_PALETTE[0] },
+        'INT335 Quiz':   { portal: 'oas', sub: 'quiz', icon: '🎯', c: SUB_PALETTE[2] },
+        'Python Lab 6':  { portal: 'codetantra', sub: 'python', icon: '🐍', c: SUB_PALETTE[5] }
+      };
+    }
+
+    function renderPins() {
+      const map = getPinMap();
+      const row = document.getElementById('pinRow');
+      if (!pins.length) {
+        row.innerHTML = `<span style="font-size:13px;color:var(--muted);font-weight:700;">No pins yet — tap + Add / Edit Pins</span>`;
+        return;
+      }
+      row.innerHTML = pins.map(name => {
+        const info = map[name] || { portal: 'touch', sub: 'timetable', icon: '📌', c: SUB_PALETTE[0] };
+        return `<button class="pin-pill" style="background:${info.c.bg};color:${info.c.color};border-color:${info.c.border};" onclick="openSub('${info.portal}','${info.sub}')">${info.icon} ${name}</button>`;
+      }).join('');
+    }
+
+    function renderPortals(q = '') {
+      const portals = getPortals();
+      const term = q.trim().toLowerCase();
+      let list = [...portals];
+      let topId = null;
+
+      if (term) {
+        const hits = [];
+        const rest = [];
+        list.forEach(p => {
+          const match = p.name.toLowerCase().includes(term)
+            || p.role.toLowerCase().includes(term)
+            || p.keywords.some(k => k.includes(term) || term.includes(k))
+            || p.subs.some(s => s.title.toLowerCase().includes(term) || s.desc.toLowerCase().includes(term));
+          if (match) hits.push(p); else rest.push(p);
+        });
+        if (hits.length) {
+          topId = hits[0].id;
+          list = [...hits, ...rest];
+        }
+      }
+
+      document.getElementById('portalsGrid').innerHTML = list.map(p => {
+        const c = P_COLORS[p.id];
+        return `
+          <div class="portal-tile ${p.id === topId ? 'top-hit' : ''}"
+               style="--p-color:${c.color};--p-bg:${c.bg};--p-border:${c.border};"
+               onclick="openPortal('${p.id}')">
+            <div>
+              <div class="pt-top">
+                <div class="pt-icon">${p.icon}</div>
+                <span class="pt-badge">${p.id === topId ? '#1 Match' : p.badge}</span>
+              </div>
+              <div class="pt-name" style="margin-top:10px;">${p.name}</div>
+              <div class="pt-role">${p.role}</div>
+            </div>
+            <div class="pt-btn"><span>Open Tools</span><span>→</span></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===== Instant Search (Jumps Straight Into Any Workable Subcategory) =====
+    const searchInput = document.getElementById('mainSearch');
+    const searchPopup = document.getElementById('searchPopup');
+    const clearBtn = document.getElementById('clearBtn');
+    let searchHits = [];
+
+    function handleSearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      clearBtn.classList.toggle('show', q.length > 0);
+      renderPortals(q);
+
+      if (!q) {
+        searchPopup.classList.remove('open');
+        searchHits = [];
+        return;
+      }
+
+      searchHits = [];
+      getPortals().forEach(p => {
+        const pColor = P_COLORS[p.id];
+        p.subs.forEach(s => {
+          const text = (s.title + ' ' + s.desc + ' ' + p.name + ' ' + p.keywords.join(' ')).toLowerCase();
+          if (text.includes(q)) {
+            const score = s.title.toLowerCase().includes(q) ? 2 : 1;
+            searchHits.push({ portalId: p.id, portalName: p.name, sub: s, pColor, score });
+          }
+        });
+      });
+      searchHits.sort((a, b) => b.score - a.score);
+
+      if (!searchHits.length) {
+        searchPopup.innerHTML = `
+          <div class="pop-head"><span>No exact match</span><span>Try "wifi", "fees", or "quiz"</span></div>
+          <div class="pop-item" onclick="openPortal('rms');searchPopup.classList.remove('open');">
+            <div><div class="pop-title">🛠️ Open Help Desk</div><div class="pop-sub">Submit any custom request here</div></div>
+            <span style="font-weight:800;color:#dc2626;">Open →</span>
+          </div>`;
+      } else {
+        searchPopup.innerHTML = `
+          <div class="pop-head"><span>Best matches for "${searchInput.value.trim()}"</span><span>Press Enter to open #1</span></div>
+          ${searchHits.slice(0, 5).map((h, i) => `
+            <div class="pop-item ${i === 0 ? 'first' : ''}" onclick="openHit(${i})">
+              <div>
+                <div class="pop-title">${i === 0 ? '<span class="num1">#1</span>' : ''} ${h.sub.icon} ${h.sub.title}</div>
+                <div class="pop-sub">${h.sub.desc}</div>
+              </div>
+              <span style="font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:${h.pColor.bg};color:${h.pColor.color};border:1.5px solid ${h.pColor.border};white-space:nowrap;">${h.portalName} →</span>
+            </div>
+          `).join('')}
+        `;
+      }
+      searchPopup.classList.add('open');
+    }
+
+    searchInput.addEventListener('input', handleSearch);
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && searchHits.length) { e.preventDefault(); openHit(0); }
+      if (e.key === 'Escape') searchPopup.classList.remove('open');
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.hero')) searchPopup.classList.remove('open');
+    });
+
+    function openHit(i) {
+      const h = searchHits[i];
+      if (!h) return;
+      searchPopup.classList.remove('open');
+      openSub(h.portalId, h.sub.id);
+    }
+    function applyQuick(q) { searchInput.value = q; searchInput.focus(); handleSearch(); }
+    function clearSearch() { searchInput.value = ''; handleSearch(); searchInput.focus(); }
+
+    // ===== Mode & Alerts =====
+    function setMode(m) {
+      mode = m;
+      localStorage.setItem('lpu_simple_mode', m);
+      document.getElementById('btnHosteller').classList.toggle('active', m === 'hosteller');
+      document.getElementById('btnDayScholar').classList.toggle('active', m === 'dayscholar');
+      renderQuickRow();
+      renderPortals(searchInput.value);
+      if (searchInput.value.trim()) handleSearch();
+      showToast(m === 'hosteller' ? '🏠 Hosteller Mode On' : '🚌 Day Scholar Mode On');
+    }
+
+    function tapAlert(id) {
+      const a = alerts.find(x => x.id === id);
+      if (!a) return;
+      a.read = true;
+      renderAlerts();
+      openSub(a.portal, a.sub);
+    }
+    function markAllRead() {
+      alerts.forEach(a => a.read = true);
+      renderAlerts();
+      showToast('All alerts cleared ✓');
+    }
+
+    // ===== Modal Helpers =====
+    function showModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBg').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+    // ===== Step 1: Open Any Portal -> Shows Big Color-Coded Workable Subcategories =====
+    function openPortal(portalId) {
+      const p = getPortals().find(x => x.id === portalId);
+      const c = P_COLORS[portalId];
+      if (!p) return;
+
+      const ticketBanner = p.isRMS && rmsTickets.length
+        ? `<div class="ok-box" style="display:flex;justify-content:space-between;align-items:center;">
+             <span>📋 You have ${rmsTickets.length} active RMS ticket(s)</span>
+             <button class="soft-btn" style="padding:5px 10px;background:#fff;" onclick="openMyTickets()">View →</button>
+           </div>`
+        : '';
+
+      showModal(`
+        <div class="m-head">
+          <div class="m-left"><h3 style="color:${c.color};">${p.icon} ${p.name}</h3></div>
+          <button class="x-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px;">Tap what you want to do:</p>
+        ${ticketBanner}
+        <div class="sub-grid">
+          ${p.subs.map((s, idx) => {
+            const sc = SUB_PALETTE[idx % SUB_PALETTE.length];
+            return `
+              <button class="sub-card" style="--s-color:${sc.color};--s-bg:${sc.bg};--s-border:${sc.border};" onclick="openSub('${p.id}','${s.id}')">
+                <span class="sub-icon">${s.icon}</span>
+                <span class="sub-title">${s.title}</span>
+                <span class="sub-desc">${s.desc}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <button class="soft-btn" style="width:100%;" onclick="window.open('${p.url}','_blank');showToast('Opening official ${p.name} site ↗');">Go to Official ${p.name} Website ↗</button>
+      `);
+    }
+
+    // ===== Step 2: Every Single Subcategory Is Fully Interactive =====
+    function openSub(portalId, subId) {
+      const back = `<button class="back-btn" onclick="openPortal('${portalId}')">← Back</button>`;
+
+      // ---- 1. UMS SUBCATEGORIES ----
+      if (portalId === 'ums') {
+        if (subId === 'wifi') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#1d4ed8;">📶 Campus Wi-Fi Login</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="rule-box">This is for <strong>Academic Block / Campus Wi-Fi</strong> login. Need hostel room router repair? Use <strong>RMS Help Desk</strong>.</div>
+            <form onsubmit="event.preventDefault();showModal('<div class=\\'m-head\\'><div class=\\'m-left\\'>'+document.querySelector('.back-btn').outerHTML+'<h3>✅ Wi-Fi Updated!</h3></div><button class=\\'x-btn\\' onclick=\\'closeModal()\\'>✕</button></div><div class=\\'ok-box\\'>Your Campus Wi-Fi password has been reset and your device is registered. Connect to <strong>LPU-Wireless</strong> now!</div><button class=\\'big-btn\\' style=\\'background:#1d4ed8;\\' onclick=\\'closeModal()\\'>Done</button>');">
+              <div class="field"><label>Registration Number</label><input required value="12604892" /></div>
+              <div class="field"><label>New Campus Wi-Fi Password</label><input type="password" required placeholder="Type a new password" /></div>
+              <div class="field"><label>Device Type</label><select><option>Laptop (Windows / Ubuntu)</option><option>Smartphone</option><option>Tablet</option></select></div>
+              <button class="big-btn" style="background:#1d4ed8;">Save &amp; Connect Wi-Fi</button>
+            </form>
+          `);
+          return;
+        }
+        if (subId === 'fees') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#1d4ed8;">💳 Fees &amp; Receipts</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="row-item" style="background:#f0fdf4;border-color:#86efac;">
+              <div><strong>Semester 1 Tuition Fee</strong><div style="font-size:12px;color:#15803d;">Paid ✓</div></div>
+              <button class="soft-btn" style="background:#fff;color:#15803d;" onclick="showToast('📥 Tuition Receipt PDF downloaded!')">Download PDF</button>
+            </div>
+            <div class="row-item" style="background:${feePaid ? '#f0fdf4' : '#fff7ed'};border-color:${feePaid ? '#86efac' : '#fdba74'};">
+              <div><strong>Library Late Return Fine</strong><div style="font-size:12px;color:${feePaid ? '#15803d' : '#ea580c'};">${feePaid ? 'Paid ✓' : '₹40 Due'}</div></div>
+              ${feePaid
+                ? `<button class="soft-btn" style="background:#fff;color:#15803d;" onclick="showToast('📥 Fine Receipt downloaded!')">Receipt</button>`
+                : `<button class="soft-btn" style="background:#ea580c;color:#fff;border:none;" onclick="feePaid=true;alerts[3].read=true;renderAlerts();showToast('✅ ₹40 paid via UPI!');openSub('ums','fees');">Pay ₹40 Now</button>`
+              }
+            </div>
+            <button class="big-btn" style="background:#1d4ed8;" onclick="closeModal()">Done</button>
+          `);
+          return;
+        }
+        if (subId === 'leave') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#1d4ed8;">🏥 Medical / Duty Leave</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="rule-box">📎 Upload Rule: Slip must be <strong>Max 2MB (PDF or Photo)</strong> and uploaded within 5 days.</div>
+            <form onsubmit="submitLeave(event)">
+              <div class="field"><label>Leave Type</label><select id="lvType"><option>Medical Leave (Uni-Hospital Slip)</option><option>Duty Leave (Event / Competition)</option></select></div>
+              <div class="field"><label>Date</label><input id="lvDate" type="date" required value="2026-11-20" /></div>
+              <div class="field"><label>Attach Slip (Max 2MB PDF/Photo)</label><input type="file" accept=".pdf,image/*" onchange="check2MB(this)" /></div>
+              <button class="big-btn" style="background:#1d4ed8;">Submit Leave Request</button>
+            </form>
+          `);
+          return;
+        }
+        if (subId === 'hall') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#1d4ed8;">🎫 Exam Hall Ticket</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="ok-box">✓ Eligible for End-Term Exams (Attendance: ${document.getElementById('overallAttNum').textContent})</div>
+            <div class="row-item"><div><strong>INT335 · Design Thinking</strong><div style="font-size:12px;color:var(--muted);">Dec 4 · 9:30 AM · Block 34, Room 201</div></div><span style="font-weight:900;color:#1d4ed8;">Seat 14</span></div>
+            <div class="row-item"><div><strong>CSE326 · Web Programming</strong><div style="font-size:12px;color:var(--muted);">Dec 6 · 1:30 PM · Block 34, Lab 4</div></div><span style="font-weight:900;color:#1d4ed8;">PC-09</span></div>
+            <button class="big-btn" style="background:#1d4ed8;" onclick="showToast('📥 Hall Ticket PDF saved!')">Download Hall Ticket PDF</button>
+          `);
+          return;
+        }
+      }
+
+      // ---- 2. LPU TOUCH SUBCATEGORIES ----
+      if (portalId === 'touch') {
+        if (subId === 'timetable') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#ea580c;">📅 Today’s Timetable</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="row-item" style="background:#eff6ff;border-color:#93c5fd;"><div><strong>9:00 AM · Engineering Maths (MTH174)</strong><div style="font-size:12px;color:#1d4ed8;">Done ✓</div></div><span style="font-weight:800;">Blk 33 · 204</span></div>
+            <div class="row-item" style="background:#f0fdf4;border-color:#86efac;"><div><strong>11:00 AM · Design Thinking (INT335)</strong><div style="font-size:12px;color:#15803d;">Done ✓</div></div><span style="font-weight:800;">Blk 34 · 108</span></div>
+            <div class="row-item" style="background:#fff7ed;border-color:#fdba74;"><div><strong>2:00 PM · HTML &amp; CSS Web Lab (CSE326)</strong><div style="font-size:12px;color:#ea580c;font-weight:800;">NEXT CLASS</div></div><span style="font-weight:900;color:#ea580c;">Blk 34 · Lab 4</span></div>
+            <div class="row-item" style="background:#f5f3ff;border-color:#c4b5fd;"><div><strong>4:00 PM · Soft Skills (PEL121)</strong><div style="font-size:12px;color:#7c3aed;">Later Today</div></div><span style="font-weight:800;">Blk 38 · 112</span></div>
+            <button class="big-btn" onclick="closeModal()">Done</button>
+          `);
+          return;
+        }
+        if (subId === 'attendance') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#15803d;">📊 Attendance Simulator</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="rule-box">Tap <strong>+1 Attend</strong> or <strong>-1 Miss</strong> on any subject to see if you stay safe above 75%!</div>
+            ${attData.map((s, i) => {
+              const pct = Math.round((s.attended / s.total) * 100);
+              const low = pct <= 77;
+              return `
+                <div class="row-item" style="background:${low ? '#fef3c7' : '#f0fdf4'};border-color:${low ? '#f59e0b' : '#86efac'};">
+                  <div>
+                    <strong>${s.code} · ${s.name}</strong>
+                    <div style="font-size:12.5px;font-weight:800;color:${low ? '#b45309' : '#15803d'};">${s.attended}/${s.total} classes · ${pct}% ${low ? '⚠️ Borderline' : 'Safe ✓'}</div>
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    <button class="soft-btn" style="padding:6px 10px;background:#15803d;color:#fff;border:none;" onclick="simAtt(${i},1)">+1</button>
+                    <button class="soft-btn" style="padding:6px 10px;background:#dc2626;color:#fff;border:none;" onclick="simAtt(${i},0)">Miss</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <button class="big-btn" style="background:#15803d;" onclick="closeModal()">Done</button>
+          `);
+          return;
+        }
+        if (subId === 'idcard') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#ea580c;">🪪 Virtual Student ID</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="id-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:11px;font-weight:800;opacity:0.9;">LOVELY PROFESSIONAL UNIVERSITY</div>
+                  <div style="font-size:21px;font-weight:900;margin-top:4px;">B.Tech CSE Student</div>
+                  <div style="font-size:13px;font-weight:700;margin-top:2px;">Reg No: 12604892 · ${mode === 'hosteller' ? 'Hosteller' : 'Day Scholar'}</div>
+                </div>
+                <div style="width:52px;height:52px;border-radius:50%;background:#fff;padding:3px;">
+                  <img src="https://happenings.lpu.in/wp-content/uploads/2016/06/cropped-logo.png" style="width:100%;height:100%;object-fit:contain;" onerror="handleLogoFallback(this)" />
+                </div>
+              </div>
+              <div class="id-barcode">||| || ||| |||| ||| 12604892 |||</div>
+            </div>
+            <button class="big-btn" onclick="showToast('✨ Brightness boosted for gate scanner!')">Brighten Screen for Scanner</button>
+          `);
+          return;
+        }
+        if (subId === 'pass') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#ea580c;">🚪 ${mode === 'hosteller' ? 'Hostel Outpass QR' : 'Day-Scholar Gate Pass'}</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <form onsubmit="makeGatePass(event)">
+              <div class="field"><label>Where are you going?</label><input id="gpWhere" required placeholder="e.g., Jalandhar City / Home" /></div>
+              <div class="field"><label>Return Time</label><input id="gpTime" type="time" required value="19:30" /></div>
+              <button class="big-btn">Generate Instant QR Pass</button>
+            </form>
+          `);
+          return;
+        }
+        if (subId === 'seating') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#ea580c;">💺 Exam Seating Plan</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="row-item" style="background:#fff7ed;border-color:#fdba74;"><div><strong>Practical · CSE326 Web Lab</strong><div style="font-size:12.5px;color:var(--muted);">Tomorrow · 2:00 PM</div></div><span style="font-weight:900;color:#ea580c;">Blk 34 · Lab 4 · PC-09</span></div>
+            <div class="row-item" style="background:#eff6ff;border-color:#93c5fd;"><div><strong>Mid-Term · INT335 Design Thinking</strong><div style="font-size:12.5px;color:var(--muted);">Monday · 10:00 AM</div></div><span style="font-weight:900;color:#1d4ed8;">Blk 34 · 201 · Seat 14</span></div>
+            <button class="big-btn" onclick="closeModal()">Done</button>
+          `);
+          return;
+        }
+      }
+
+      // ---- 3. RMS HELP DESK SUBCATEGORIES (All 8 Hosteller + 6 Day Scholar) ----
+      if (portalId === 'rms') {
+        const H = mode === 'hosteller';
+        showModal(`
+          <div class="m-head"><div class="m-left">${back}<h3 style="color:#dc2626;">🛠️ ${subId}</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+          <div class="rule-box">📎 Upload Rule: Photos or PDFs must be <strong>Max 2MB</strong>.</div>
+          <form onsubmit="submitRMS(event,'${subId}')">
+            <div class="field"><label>${H ? 'Hostel & Room Number' : 'Reg No. / Vehicle or Bus Route'}</label><input id="rmsWhere" required placeholder="${H ? 'e.g., BH-4, Room 312' : 'e.g., PB-08-XX-1234 / Route 4'}" /></div>
+            <div class="field"><label>What happened? (1 short line)</label><textarea id="rmsNote" rows="2" required placeholder="e.g., Not working since morning"></textarea></div>
+            <div class="field"><label>Add Photo / PDF (Optional · Max 2MB)</label><input type="file" accept=".pdf,image/*" onchange="check2MB(this)" /></div>
+            <button class="big-btn" style="background:#dc2626;">Send Request Now</button>
+          </form>
+        `);
+        return;
+      }
+
+      // ---- 4. CODETANTRA SUBCATEGORIES ----
+      if (portalId === 'codetantra') {
+        if (subId === 'python') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#0d9488;">🐍 Python Lab 6</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            ${labSubmitted ? '<div class="ok-box">✅ Lab 6 Submitted · All 3/3 Test Cases Passed!</div>' : '<p style="font-size:13.5px;font-weight:700;margin-bottom:8px;">Task: Print sum of first N numbers</p>'}
+            <textarea class="code-area" rows="5">n = int(input())\nprint(n * (n + 1) // 2)</textarea>
+            <button class="big-btn" style="background:#0d9488;" onclick="labSubmitted=true;alerts[1].read=true;renderAlerts();showToast('✅ 3/3 Tests Passed! Lab 6 Submitted');openSub('codetantra','python');">▶ Run Tests &amp; Submit Lab</button>
+          `);
+          return;
+        }
+        if (subId === 'weblab') {
+          const tasks = ['Create responsive navbar', 'Add live search bar', 'Deploy folder on Netlify'];
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#0d9488;">🌐 HTML &amp; CSS Web Lab</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <p style="font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:10px;">Tap each task to check it off:</p>
+            ${tasks.map((t, i) => `
+              <div class="row-item" style="cursor:pointer;background:${webLabDone[i] ? '#f0fdf4' : '#f8fafc'};border-color:${webLabDone[i] ? '#86efac' : '#cbd5e1'};" onclick="webLabDone[${i}]=!webLabDone[${i}];openSub('codetantra','weblab');">
+                <strong>${webLabDone[i] ? '✅' : '⬜'} ${t}</strong>
+                <span style="font-size:12px;font-weight:800;color:#0d9488;">${webLabDone[i] ? 'Done' : 'Tap'}</span>
+              </div>
+            `).join('')}
+            <button class="big-btn" style="background:#0d9488;" onclick="showToast('✅ Web Lab progress saved!');closeModal();">Save Progress</button>
+          `);
+          return;
+        }
+        if (subId === 'practice') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#0d9488;">⚡ Quick Code Check</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <p style="font-size:14px;font-weight:800;margin-bottom:8px;">What does <code>print(2 ** 3)</code> output in Python?</p>
+            <button class="quiz-opt" onclick="showToast('❌ Try again! ** means power.')">A) 6</button>
+            <button class="quiz-opt" onclick="this.classList.add('picked');showToast('🎉 Correct! 2 to the power 3 = 8');">B) 8</button>
+            <button class="quiz-opt" onclick="showToast('❌ Try again! ** means power.')">C) 9</button>
+          `);
+          return;
+        }
+      }
+
+      // ---- 5. LPU LIVE SUBCATEGORIES ----
+      if (portalId === 'live') {
+        if (subId === 'group') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#7c3aed;">👥 Project P26 Group</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="chat-log">
+              ${chatMsgs.map(m => `<div class="chat-msg ${m.me ? 'me' : ''}"><strong>${m.who}:</strong> ${m.text}</div>`).join('')}
+            </div>
+            <form style="display:flex;gap:8px;" onsubmit="sendGroupChat(event)">
+              <input id="chatInp" required placeholder="Type a message..." style="flex:1;border:2px solid var(--border);border-radius:12px;padding:10px;font-size:14px;" />
+              <button class="big-btn" style="width:auto;padding:10px 18px;margin:0;background:#7c3aed;">Send</button>
+            </form>
+          `);
+          return;
+        }
+        if (subId === 'notices') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#7c3aed;">📢 Class Notices</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="row-item" style="background:${noticesRead.n1 ? '#f0fdf4' : '#f5f3ff'};border-color:${noticesRead.n1 ? '#86efac' : '#c4b5fd'};">
+              <div><strong>CP6 Submission Reminder</strong><div style="font-size:12.5px;color:var(--muted);">Set Google Docs to "Anyone with the link"</div></div>
+              <button class="soft-btn" style="background:#fff;" onclick="noticesRead.n1=true;showToast('Marked Got It ✓');openSub('live','notices');">${noticesRead.n1 ? 'Got It ✓' : 'Mark Read'}</button>
+            </div>
+            <div class="row-item" style="background:${noticesRead.n2 ? '#f0fdf4' : '#fff7ed'};border-color:${noticesRead.n2 ? '#86efac' : '#fdba74'};">
+              <div><strong>CSE326 Lab Shifted to Lab 4</strong><div style="font-size:12.5px;color:var(--muted);">Today 2:00 PM · Block 34</div></div>
+              <button class="soft-btn" style="background:#fff;" onclick="noticesRead.n2=true;showToast('Marked Got It ✓');openSub('live','notices');">${noticesRead.n2 ? 'Got It ✓' : 'Mark Read'}</button>
+            </div>
+          `);
+          return;
+        }
+        if (subId === 'mentor') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#7c3aed;">✉️ Message Mentor</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <form onsubmit="event.preventDefault();showToast('✅ Message sent to Mentor!');openPortal('live');">
+              <div class="field"><label>To</label><input value="Prof. Gagandeep Kaur (INT335 Mentor)" readonly /></div>
+              <div class="field"><label>Your Message</label><textarea rows="3" required placeholder="Hi Ma'am, I have a quick question about..."></textarea></div>
+              <button class="big-btn" style="background:#7c3aed;">Send Message</button>
+            </form>
+          `);
+          return;
+        }
+      }
+
+      // ---- 6. OAS QUIZZES SUBCATEGORIES ----
+      if (portalId === 'oas') {
+        if (subId === 'quiz') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#15803d;">🎯 INT335 Live Quiz</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <form onsubmit="gradeQuiz(event)">
+              <div class="field">
+                <label>1. What is the Silent Testing Golden Rule?</label>
+                <select id="q1"><option value="1">Hand over prototype and stay silent</option><option value="0">Explain every button first</option></select>
+              </div>
+              <div class="field">
+                <label>2. How many portals does LPU Unified Hub unite?</label>
+                <select id="q2"><option value="0">3 Portals</option><option value="1">7 Portals</option></select>
+              </div>
+              <div class="field">
+                <label>3. Which stage tests prototypes with real users?</label>
+                <select id="q3"><option value="1">Test &amp; Iterate (CP5/CP6)</option><option value="0">Only Brainstorming</option></select>
+              </div>
+              <button class="big-btn" style="background:#15803d;">Submit Quiz</button>
+            </form>
+          `);
+          return;
+        }
+        if (subId === 'ca') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#15803d;">📆 CA Test Dates</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            ${Object.keys(caReminders).map(sub => `
+              <div class="row-item" style="background:${caReminders[sub] ? '#f0fdf4' : '#f8fafc'};border-color:${caReminders[sub] ? '#86efac' : '#cbd5e1'};">
+                <div><strong>${sub} · CA Test</strong><div style="font-size:12px;color:var(--muted);">Next Week · Online on OAS</div></div>
+                <button class="soft-btn" style="background:${caReminders[sub] ? '#15803d' : '#fff'};color:${caReminders[sub] ? '#fff' : '#1c1917'};" onclick="caReminders['${sub}']=!caReminders['${sub}'];showToast('Reminder updated!');openSub('oas','ca');">${caReminders[sub] ? '🔔 Reminder On' : 'Set Reminder'}</button>
+              </div>
+            `).join('')}
+          `);
+          return;
+        }
+      }
+
+      // ---- 7. NOTES & LIBRARY SUBCATEGORIES ----
+      if (portalId === 'notes') {
+        if (subId === 'ppts') {
+          const decks = [
+            { sub: 'INT335', title: 'Unit 4: Prototype Testing & Iteration PPT' },
+            { sub: 'CSE326', title: 'CSS Grid, Flexbox & Responsive Design PPT' },
+            { sub: 'INT108', title: 'Python Functions, Lists & Loops PPT' },
+            { sub: 'MTH174', title: 'Matrices & Differential Equations Notes' }
+          ];
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#db2777;">📑 Class Notes &amp; PPT</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            ${decks.map((d, i) => {
+              const sc = SUB_PALETTE[i % SUB_PALETTE.length];
+              return `
+                <div class="row-item" style="background:${sc.bg};border-color:${sc.border};">
+                  <div><strong style="color:${sc.color};">${d.sub}</strong><div style="font-size:13px;font-weight:700;">${d.title}</div></div>
+                  <button class="soft-btn" style="background:${sc.color};color:#fff;border:none;" onclick="showToast('📥 Opening ${d.sub} PPT Slides!')">Open</button>
+                </div>
+              `;
+            }).join('')}
+          `);
+          return;
+        }
+        if (subId === 'papers') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#db2777;">📄 Past Exam Papers</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="row-item" style="background:#fdf2f8;border-color:#f9a8d4;"><div><strong>MTH174 · End-Term 2025 Paper</strong><div style="font-size:12px;color:var(--muted);">PDF · 1.2 MB</div></div><button class="soft-btn" style="background:#db2777;color:#fff;border:none;" onclick="showToast('📥 MTH174 Paper downloaded!')">Download</button></div>
+            <div class="row-item" style="background:#eff6ff;border-color:#93c5fd;"><div><strong>INT108 · Python End-Term 2025</strong><div style="font-size:12px;color:var(--muted);">PDF · 0.9 MB</div></div><button class="soft-btn" style="background:#1d4ed8;color:#fff;border:none;" onclick="showToast('📥 INT108 Paper downloaded!')">Download</button></div>
+          `);
+          return;
+        }
+        if (subId === 'library') {
+          showModal(`
+            <div class="m-head"><div class="m-left">${back}<h3 style="color:#db2777;">📖 My Library Books</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+            <div class="row-item" style="background:${bookRenewed ? '#f0fdf4' : '#fdf2f8'};border-color:${bookRenewed ? '#86efac' : '#f9a8d4'};">
+              <div><strong>Let Us Python (Yashavant Kanetkar)</strong><div style="font-size:12.5px;font-weight:700;color:${bookRenewed ? '#15803d' : '#db2777'};">${bookRenewed ? 'Renewed! Due: Nov 30 ✓' : 'Due: Nov 23'}</div></div>
+              <button class="soft-btn" style="background:${bookRenewed ? '#15803d' : '#db2777'};color:#fff;border:none;" onclick="bookRenewed=true;showToast('✅ Book renewed for +7 days!');openSub('notes','library');">${bookRenewed ? 'Renewed ✓' : 'Renew +7d'}</button>
+            </div>
+          `);
+          return;
+        }
+      }
+    }
+
+    // ===== Working Action Handlers =====
+    function simAtt(idx, add) {
+      attData[idx].total += 1;
+      attData[idx].attended += add;
+      renderAttendanceMini();
+      openSub('touch', 'attendance');
+    }
+
+    function check2MB(input) {
+      const f = input.files[0];
+      if (f && f.size > 2 * 1024 * 1024) {
+        showToast('⚠️ Too big! Please pick a file under 2MB.');
+        input.value = '';
+      } else if (f) {
+        showToast('✅ File size OK (under 2MB)');
+      }
+    }
+
+    function submitLeave(e) {
+      e.preventDefault();
+      const id = 'LV-' + Math.floor(10000 + Math.random() * 90000);
+      showModal(`
+        <div class="m-head"><h3>✅ Leave Submitted</h3><button class="x-btn" onclick="closeModal()">✕</button></div>
+        <div class="ok-box">Leave ID: <strong>${id}</strong><br/>Type: ${document.getElementById('lvType').value} · Date: ${document.getElementById('lvDate').value}</div>
+        <button class="big-btn" style="background:#1d4ed8;" onclick="closeModal()">Back to Home</button>
+      `);
+    }
+
+    function makeGatePass(e) {
+      e.preventDefault();
+      const where = document.getElementById('gpWhere').value;
+      const time = document.getElementById('gpTime').value;
+      const code = 'PASS-' + Math.floor(1000 + Math.random() * 9000);
+      showModal(`
+        <div class="m-head"><h3>✅ Gate Pass Ready!</h3><button class="x-btn" onclick="closeModal()">✕</button></div>
+        <div class="id-card" style="background:linear-gradient(135deg,#15803d,#0d9488);">
+          <div style="font-size:12px;font-weight:800;">APPROVED INSTANT PASS</div>
+          <div style="font-size:20px;font-weight:900;margin:4px 0;">To: ${where}</div>
+          <div style="font-size:13px;font-weight:700;">Return by: ${time}</div>
+          <div class="id-barcode">▣ ▢ ▣ ${code} ▣ ▢ ▣</div>
+        </div>
+        <button class="big-btn" style="background:#15803d;" onclick="closeModal()">Done</button>
+      `);
+    }
+
+    function submitRMS(e, category) {
+      e.preventDefault();
+      const ticket = {
+        id: 'RMS-' + Math.floor(100000 + Math.random() * 900000),
+        category,
+        where: document.getElementById('rmsWhere').value,
+        note: document.getElementById('rmsNote').value
+      };
+      rmsTickets.unshift(ticket);
+      localStorage.setItem('lpu_simple_tickets', JSON.stringify(rmsTickets));
+      showModal(`
+        <div class="m-head"><h3>✅ Request Sent!</h3><button class="x-btn" onclick="closeModal()">✕</button></div>
+        <div class="ok-box">Ticket ID: <strong>${ticket.id}</strong><br/>Category: ${ticket.category} · ${ticket.where}<br/>Status: Assigned (Fix within 24 hrs)</div>
+        <div style="display:flex;gap:8px;">
+          <button class="soft-btn" style="flex:1;" onclick="openMyTickets()">View My Tickets</button>
+          <button class="big-btn" style="flex:1;margin:0;background:#dc2626;" onclick="closeModal()">Done</button>
+        </div>
+      `);
+    }
+
+    function openMyTickets() {
+      showModal(`
+        <div class="m-head"><div class="m-left"><button class="back-btn" onclick="openPortal('rms')">← Back</button><h3 style="color:#dc2626;">📋 My RMS Tickets</h3></div><button class="x-btn" onclick="closeModal()">✕</button></div>
+        ${rmsTickets.length
+          ? rmsTickets.map(t => `<div class="row-item" style="background:#fef2f2;border-color:#fca5a5;"><div><strong>${t.id} · ${t.category}</strong><div style="font-size:12.5px;color:var(--muted);">${t.where} — ${t.note}</div></div><span style="font-size:11.5px;font-weight:900;color:#15803d;background:#dcfce7;padding:3px 8px;border-radius:99px;">Active</span></div>`).join('')
+          : '<p style="color:var(--muted);font-weight:700;">No tickets submitted yet.</p>'
+        }
+        <button class="big-btn" style="background:#dc2626;" onclick="closeModal()">Done</button>
+      `);
+    }
+
+    function sendGroupChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chatInp');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      chatMsgs.push({ who: 'You', text: txt, me: true });
+      openSub('live', 'group');
+    }
+
+    function gradeQuiz(e) {
+      e.preventDefault();
+      const score = Number(document.getElementById('q1').value) + Number(document.getElementById('q2').value) + Number(document.getElementById('q3').value);
+      alerts[0].read = true;
+      renderAlerts();
+      showModal(`
+        <div class="m-head"><h3>🎉 Quiz Score: ${score} / 3</h3><button class="x-btn" onclick="closeModal()">✕</button></div>
+        <div class="ok-box">${score === 3 ? 'Perfect score! Recorded in OAS ✓' : 'Submitted! Try again anytime to get 3/3.'}</div>
+        <button class="big-btn" style="background:#15803d;" onclick="closeModal()">Done</button>
+      `);
+    }
+
+    // ===== Pins Editor & Reset Pins Confirmation =====
+    function openPinEditor() {
+      const map = getPinMap();
+      const list = mode === 'hosteller'
+        ? ['Timetable', 'Hostel Wi-Fi', 'Laundry', 'Virtual ID', 'Class Notes', 'Fees & Fine', 'INT335 Quiz', 'Python Lab 6']
+        : ['Timetable', 'Parking Pass', 'Bus Pass', 'Virtual ID', 'Class Notes', 'Fees & Fine', 'INT335 Quiz', 'Python Lab 6'];
+      showModal(`
+        <div class="m-head"><h3 style="color:#6d28d9;">📌 Tap to Pin or Unpin</h3><button class="x-btn" onclick="closeModal()">✕</button></div>
+        <div class="sub-grid">
+          ${list.map(name => {
+            const info = map[name];
+            const on = pins.includes(name);
+            return `
+              <button class="sub-card ${on ? 'selected' : ''}" style="--s-color:${info.c.color};--s-bg:${info.c.bg};--s-border:${info.c.border};" onclick="togglePin('${name}')">
+                <span class="sub-icon">${info.icon}</span>
+                <span class="sub-title">${on ? '✓ ' : '+ '}${name}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <button class="big-btn" style="background:#6d28d9;" onclick="closeModal()">Save Pins</button>
+      `);
+    }
+
+    function togglePin(name) {
+      pins = pins.includes(name) ? pins.filter(x => x !== name) : [...pins, name];
+      localStorage.setItem('lpu_simple_pins', JSON.stringify(pins));
+      renderPins();
+      openPinEditor();
+    }
+
+    function openResetConfirm() {
+      showModal(`
+        <div class="m-head"><h3 style="color:#be123c;">Reset Your Pins?</h3><button class="x-btn" onclick="closeModal()">✕</button></div>
+        <p style="font-size:14px;color:var(--muted);font-weight:600;margin-bottom:16px;">This only resets your pinned shortcuts back to default. Your login, attendance, and tickets stay safe.</p>
+        <div style="display:flex;gap:8px;">
+          <button class="soft-btn" style="flex:1;" onclick="closeModal()">Cancel</button>
+          <button class="big-btn" style="flex:1;margin:0;background:#be123c;" onclick="pins=[...defaultPins[mode]];localStorage.setItem('lpu_simple_pins',JSON.stringify(pins));renderPins();closeModal();showToast('Pins reset ✓');">Yes, Reset Pins</button>
+        </div>
+      `);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ===== Init =====
+    document.getElementById('btnHosteller').classList.toggle('active', mode === 'hosteller');
+    document.getElementById('btnDayScholar').classList.toggle('active', mode === 'dayscholar');
+    renderQuickRow();
+    renderAttendanceMini();
+    renderAlerts();
+    renderPins();
+    renderPortals();
+  </script>
+</body>
+</html>
